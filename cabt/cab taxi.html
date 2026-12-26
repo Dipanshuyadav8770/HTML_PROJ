@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apna Safar Cabs — Personal Taxi Booking & Shared Rides</title>
+  <meta name="description" content="Book AC & Non-AC private or shared taxis with doorstep GPS pickup, ₹11/km transparent fares, advance & flexible timing discounts, WhatsApp booking, and preferred drivers." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Editable Announcement Bar -->
+  <div id="offerBanner" class="offer-banner">
+    <div class="container offer-banner-inner">
+      <span id="offerBannerText"></span>
+      <button type="button" class="offer-banner-cta" id="offerBannerCta" data-scroll="#booking">Book Now</button>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17H3v-5l2-5h14l2 5v5h-2"/>
+            <path d="M9 5V3h6v2"/>
+            <circle cx="7.5" cy="17.5" r="2.5"/>
+            <circle cx="16.5" cy="17.5" r="2.5"/>
+            <path d="M10 17h4"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong id="brandName">Apna Safar Cabs</strong>
+          <small id="brandTagline">10 Trusted Personal Taxis • ₹11/km</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#booking" data-i18n="nav_book">Book Ride</a>
+        <a href="#reliability" data-i18n="nav_fleet">Availability</a>
+        <a href="#drivers" data-i18n="nav_drivers">Drivers</a>
+        <a href="#packages" data-i18n="nav_packages">Packages</a>
+        <a href="#offers" data-i18n="nav_offers">Discounts</a>
+        <a href="#tracker" data-i18n="nav_track">Track Ride</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="lang-toggle" id="langToggle" title="Switch Language">हिंदी</button>
+        <a class="icon-pill call-pill" id="headerCallBtn" href="tel:+919876543210" title="Call for booking confirmation">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span class="hide-sm" id="headerPhoneLabel">Call</span>
+        </a>
+        <button type="button" class="owner-btn" id="openAdminBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span data-i18n="nav_owner">Owner</span>
+        </button>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div class="mobile-nav" id="mobileNav">
+      <a href="#booking" data-i18n="nav_book">Book Ride</a>
+      <a href="#reliability" data-i18n="nav_fleet">Availability</a>
+      <a href="#drivers" data-i18n="nav_drivers">Drivers</a>
+      <a href="#packages" data-i18n="nav_packages">Packages</a>
+      <a href="#offers" data-i18n="nav_offers">Discounts</a>
+      <a href="#tracker" data-i18n="nav_track">Track Ride</a>
+      <button type="button" class="btn btn-dark btn-sm" id="mobileAdminBtn" data-i18n="nav_owner_panel">Owner Admin Panel</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-pattern" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="eyebrow">
+            <span class="pulse-dot"></span>
+            <span id="heroAvailabilityBadge">10 Personal Taxis • Live Online Booking</span>
+          </div>
+          <h1 id="heroHeading" data-i18n="hero_title">Your trusted local taxi, now just one click away.</h1>
+          <p class="hero-sub" id="heroSubtext" data-i18n="hero_subtitle">Doorstep GPS pickup, exact map pin drop, transparent ₹11/km billing, budget shared taxis, and guaranteed telephone confirmation — run directly by the owner of 10 well-maintained cars.</p>
+
+          <div class="hero-actions">
+            <a href="#booking" class="btn btn-primary btn-lg">
+              <span data-i18n="hero_cta_book">Book a Taxi Now</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <button type="button" class="btn btn-whatsapp btn-lg" id="heroWhatsappBtn">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.66 15l-1.2 4.38 4.49-1.18A10 10 0 1 0 12 2zm5.5 14.12c-.23.65-1.35 1.24-1.88 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.3-1.62-.6-2.85-1.23-4.7-4.12-4.84-4.31-.14-.19-1.15-1.53-1.15-2.92 0-1.39.73-2.08.99-2.36.26-.28.57-.35.76-.35h.55c.17 0 .41-.06.64.49.23.56.79 1.94.86 2.08.07.14.12.31.02.5-.1.19-.15.31-.29.47-.14.17-.3.37-.43.5-.14.14-.29.29-.12.57.16.28.73 1.2 1.56 1.95 1.07.96 1.98 1.25 2.26 1.39.28.14.45.12.61-.07.17-.19.71-.83.9-1.11.19-.28.38-.23.64-.14.26.09 1.65.78 1.93.92.28.14.47.21.54.33.07.12.07.69-.16 1.34z"/></svg>
+              <span data-i18n="hero_cta_whatsapp">WhatsApp Book</span>
+            </button>
+          </div>
+
+          <div class="hero-metrics" id="heroMetrics"></div>
+        </div>
+
+        <div class="hero-card-wrap">
+          <div class="hero-quick-card">
+            <div class="quick-card-head">
+              <div>
+                <span class="badge badge-soft" data-i18n="rate_badge">Transparent Fare System</span>
+                <h2 id="quickRateHeadline">₹11 <small>/ km</small></h2>
+              </div>
+              <div class="live-fleet-chip">
+                <span class="pulse-dot green"></span>
+                <span id="liveAvailableChip">7/10 Ready</span>
+              </div>
+            </div>
+
+            <div class="quick-perk-list" id="quickPerkList"></div>
+
+            <div class="quick-card-divider"></div>
+            <div class="quick-mini-foot">
+              <div>
+                <small data-i18n="phone_confirm_label">Telephone Confirmation</small>
+                <strong id="heroPhoneDisplay">+91 98765 43210</strong>
+              </div>
+              <a id="heroCallLink" href="tel:+919876543210" class="btn btn-dark btn-sm" data-i18n="call_now">Call Now</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust / Discounts Strip -->
+    <section class="section section-compact" id="offers">
+      <div class="container">
+        <div class="section-head-row">
+          <div>
+            <span class="section-kicker" data-i18n="offers_kicker">Smart Savings</span>
+            <h2 data-i18n="offers_title">Ways You Save on Every Ride</h2>
+          </div>
+          <p class="section-note" data-i18n="offers_note">All discount rates are live and managed directly by the owner.</p>
+        </div>
+        <div class="discount-grid" id="discountCardsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Main Interactive Booking Section with GPS Map -->
+    <section class="section section-alt" id="booking">
+      <div class="container">
+        <div class="section-head-row">
+          <div>
+            <span class="section-kicker" data-i18n="book_kicker">Online & WhatsApp Booking</span>
+            <h2 data-i18n="book_title">Pin Your Doorstep Pickup & Book Instantly</h2>
+          </div>
+          <div class="booking-mode-pills">
+            <span class="badge badge-emerald" data-i18n="gps_ready_badge">GPS Doorstep Pickup</span>
+            <span class="badge badge-amber" data-i18n="tel_confirm_badge">Phone Confirmation Included</span>
+          </div>
+        </div>
+
+        <!-- Saved / Frequently Visited Destinations Bar -->
+        <div class="frequent-bar">
+          <div class="frequent-bar-head">
+            <strong data-i18n="freq_title">Frequently Visited Destinations</strong>
+            <div class="frequent-bar-actions">
+              <span class="muted-xs" data-i18n="freq_hint">Click to fill Drop (or toggle Pickup)</span>
+              <div class="seg-mini" role="group" aria-label="Destination fill target">
+                <button type="button" class="seg-mini-btn active" data-fill-target="drop" data-i18n="fill_drop">Set Drop</button>
+                <button type="button" class="seg-mini-btn" data-fill-target="pickup" data-i18n="fill_pickup">Set Pickup</button>
+              </div>
+            </div>
+          </div>
+          <div class="frequent-chips" id="frequentDestinationsList"></div>
+        </div>
+
+        <div class="booking-layout">
+          <!-- Left: Booking Form -->
+          <form class="booking-card" id="bookingForm" novalidate>
+            <!-- Ride Type & AC Selection -->
+            <div class="form-group">
+              <label class="group-label" data-i18n="lbl_ride_type">1. Choose Ride Type</label>
+              <div class="choice-grid-2">
+                <label class="choice-tile active" data-ride-tile="private">
+                  <input type="radio" name="rideType" value="private" checked />
+                  <div class="choice-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/></svg>
+                  </div>
+                  <div>
+                    <strong data-i18n="private_taxi">Private Taxi</strong>
+                    <small data-i18n="private_taxi_sub">Full car for you & family</small>
+                  </div>
+                </label>
+                <label class="choice-tile" data-ride-tile="shared">
+                  <input type="radio" name="rideType" value="shared" />
+                  <div class="choice-icon green">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  </div>
+                  <div>
+                    <strong><span data-i18n="shared_taxi">Shared Taxi</span> <span class="mini-save" id="sharedBadgePct">-30%</span></strong>
+                    <small data-i18n="shared_taxi_sub">Lower price, guaranteed seat</small>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- AC / Non-AC & Seats / Package -->
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="group-label" data-i18n="lbl_cab_class">Cabin Comfort</label>
+                <div class="segmented" role="group" aria-label="AC or Non-AC">
+                  <button type="button" class="seg-btn active" data-ac="ac">
+                    ❄ <span data-i18n="ac_label">AC Taxi</span>
+                  </button>
+                  <button type="button" class="seg-btn" data-ac="non-ac">
+                    🌬 <span data-i18n="non_ac_label">Non-AC</span>
+                  </button>
+                </div>
+              </div>
+              <div class="form-group" id="seatsGroup">
+                <label class="group-label" for="seatsInput" data-i18n="lbl_passengers">Passengers / Seats</label>
+                <select id="seatsInput" class="input">
+                  <option value="1">1 Passenger</option>
+                  <option value="2">2 Passengers</option>
+                  <option value="3">3 Passengers</option>
+                  <option value="4" selected>4 Passengers (Sedan)</option>
+                  <option value="6">6 Passengers (SUV)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Active Package Banner (if selected from packages) -->
+            <div id="selectedPackageBanner" class="selected-pkg-banner hidden">
+              <div>
+                <small data-i18n="pkg_selected">Selected Package</small>
+                <strong id="selectedPackageName"></strong>
+              </div>
+              <button type="button" class="btn-link" id="clearPackageBtn" data-i18n="remove">Remove</button>
+            </div>
+
+            <!-- Doorstep Pickup & Exact Pin Drop -->
+            <div class="form-group">
+              <label class="group-label" data-i18n="lbl_locations">2. Doorstep Pickup & Exact Pin Drop</label>
+              <div class="location-input-wrap">
+                <span class="pin-dot green" aria-hidden="true"></span>
+                <input type="text" id="pickupInput" class="input input-with-btn" placeholder="Enter doorstep pickup address or use GPS..." autocomplete="off" />
+                <button type="button" class="input-action-btn" id="useGpsBtn" title="Use My GPS Location">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
+                  <span data-i18n="gps_btn">GPS</span>
+                </button>
+              </div>
+              <div class="search-suggestions hidden" id="pickupSuggestions"></div>
+
+              <div class="location-input-wrap mt-8">
+                <span class="pin-dot amber" aria-hidden="true"></span>
+                <input type="text" id="dropInput" class="input input-with-btn" placeholder="Enter drop location or click exact pin on map..." autocomplete="off" />
+                <button type="button" class="input-action-btn" id="saveDestBtn" title="Save to Frequent Destinations">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                  <span data-i18n="save_btn">Save</span>
+                </button>
+              </div>
+              <div class="search-suggestions hidden" id="dropSuggestions"></div>
+
+              <div class="trip-controls-row">
+                <label class="inline-check">
+                  <input type="checkbox" id="roundTripCheck" />
+                  <span data-i18n="round_trip">Round Trip (Return Ride)</span>
+                </label>
+                <div class="manual-km-wrap">
+                  <label for="distanceInput" data-i18n="lbl_distance">Distance (km):</label>
+                  <input type="number" id="distanceInput" class="input input-xs" min="1" max="1500" step="0.5" value="12" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Date, Time & Smart Clash Detection -->
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="group-label" for="pickupDate" data-i18n="lbl_date">3. Pickup Date</label>
+                <input type="date" id="pickupDate" class="input" required />
+              </div>
+              <div class="form-group">
+                <label class="group-label" for="pickupTime" data-i18n="lbl_time">Pickup Time</label>
+                <input type="time" id="pickupTime" class="input" required />
+              </div>
+            </div>
+
+            <!-- Dynamic Advance Booking Badge -->
+            <div id="advanceNotice" class="smart-alert emerald hidden">
+              <div>
+                <strong id="advanceNoticeTitle">Advance Booking Discount Unlocked!</strong>
+                <p id="advanceNoticeSub">Booking a day or more in advance saves you extra.</p>
+              </div>
+            </div>
+
+            <!-- Dynamic Clash Detection & Flexible Booking Discount -->
+            <div id="clashAlert" class="smart-alert amber hidden">
+              <div>
+                <strong id="clashAlertTitle">High Demand / Ride Timing Clash Detected</strong>
+                <p id="clashAlertSub"></p>
+                <div class="clash-actions" id="clashActions"></div>
+              </div>
+            </div>
+
+            <!-- 1-Hour Wait Discount Model + Flexible Option -->
+            <div class="wait-model-box">
+              <label class="wait-model-label">
+                <input type="checkbox" id="waitHourCheck" />
+                <div class="wait-model-text">
+                  <strong id="waitModelTitle">1-Hour Wait & Save ₹50</strong>
+                  <small id="waitModelSub">Not in a rush? Allow up to 1 hour pickup window and get ₹50 instant discount on your fare.</small>
+                </div>
+                <span class="wait-model-badge" id="waitModelBadge">-₹50</span>
+              </label>
+
+              <label class="wait-model-label mt-8" id="flexToggleRow">
+                <input type="checkbox" id="flexibleTimingCheck" />
+                <div class="wait-model-text">
+                  <strong id="flexModelTitle">Flexible Timing Option (±45 mins)</strong>
+                  <small id="flexModelSub">Helpful when rides clash — we match the best available taxi & give you a flexible booking discount.</small>
+                </div>
+                <span class="wait-model-badge soft" id="flexModelBadge">-8%</span>
+              </label>
+            </div>
+
+            <!-- Preferred Driver (Customer Freedom & Control) -->
+            <div class="form-group">
+              <div class="label-split">
+                <label class="group-label" for="preferredDriver" data-i18n="lbl_driver">4. Preferred Driver (Optional)</label>
+                <a href="#drivers" class="btn-link" data-i18n="view_driver_profiles">Compare ratings & exp. →</a>
+              </div>
+              <select id="preferredDriver" class="input"></select>
+              <div id="selectedDriverPreview" class="driver-mini-preview hidden"></div>
+            </div>
+
+            <!-- Customer Details & Regular Customer Check -->
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="group-label" for="customerName" data-i18n="lbl_name">5. Full Name</label>
+                <input type="text" id="customerName" class="input" placeholder="e.g., Rahul Sharma" required />
+              </div>
+              <div class="form-group">
+                <label class="group-label" for="customerPhone" data-i18n="lbl_phone">Mobile / WhatsApp No.</label>
+                <input type="tel" id="customerPhone" class="input" placeholder="10-digit mobile number" maxlength="14" required />
+              </div>
+            </div>
+            <div id="regularCustomerBanner" class="smart-alert emerald hidden">
+              <div>
+                <strong id="regularBannerTitle">Welcome Back! Regular Customer Discount Applied</strong>
+                <p id="regularBannerSub"></p>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="group-label" for="bookingNotes" data-i18n="lbl_notes">Doorstep Landmark / Note (Optional)</label>
+              <input type="text" id="bookingNotes" class="input" placeholder="e.g., Near blue gate, 2 luggage bags, call 5 mins before arrival" />
+            </div>
+
+            <!-- Live Fare Breakdown Box -->
+            <div class="fare-summary" id="fareSummary">
+              <div class="fare-summary-head">
+                <strong data-i18n="fare_breakdown">Fare Breakdown</strong>
+                <span class="fare-source" id="fareRateFormula">₹11/km × 12 km</span>
+              </div>
+              <div class="fare-lines" id="fareLines"></div>
+              <div class="fare-total-row">
+                <div>
+                  <span data-i18n="total_payable">Estimated Total</span>
+                  <small id="totalSavingsLabel" class="savings-label hidden"></small>
+                </div>
+                <strong id="fareTotalAmount">₹0</strong>
+              </div>
+              <p class="fare-footnote" data-i18n="fare_footnote">Pay driver directly (Cash / UPI) after ride. Telephone confirmation guarantees your exact pickup time.</p>
+            </div>
+
+            <!-- Booking Submit Buttons -->
+            <div class="booking-submit-grid">
+              <button type="submit" class="btn btn-primary btn-lg" id="confirmBookingBtn">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+                <span data-i18n="btn_confirm_book">Confirm & Get Pickup Time</span>
+              </button>
+              <button type="button" class="btn btn-whatsapp btn-lg" id="whatsappBookingBtn">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.66 15l-1.2 4.38 4.49-1.18A10 10 0 1 0 12 2zm5.5 14.12c-.23.65-1.35 1.24-1.88 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.3-1.62-.6-2.85-1.23-4.7-4.12-4.84-4.31-.14-.19-1.15-1.53-1.15-2.92 0-1.39.73-2.08.99-2.36.26-.28.57-.35.76-.35h.55c.17 0 .41-.06.64.49.23.56.79 1.94.86 2.08.07.14.12.31.02.5-.1.19-.15.31-.29.47-.14.17-.3.37-.43.5-.14.14-.29.29-.12.57.16.28.73 1.2 1.56 1.95 1.07.96 1.98 1.25 2.26 1.39.28.14.45.12.61-.07.17-.19.71-.83.9-1.11.19-.28.38-.23.64-.14.26.09 1.65.78 1.93.92.28.14.47.21.54.33.07.12.07.69-.16 1.34z"/></svg>
+                <span data-i18n="btn_whatsapp_book">Book on WhatsApp</span>
+              </button>
+            </div>
+            <p class="call-confirm-note">
+              <span data-i18n="tel_after_book">Prefer talking directly?</span>
+              <a id="formCallConfirmLink" href="tel:+919876543210" data-i18n="call_to_confirm">Call owner for instant telephone confirmation →</a>
+            </p>
+          </form>
+
+          <!-- Right: Interactive GPS Map Card -->
+          <div class="map-card">
+            <div class="map-card-head">
+              <div>
+                <h3 data-i18n="map_title">Exact Pin Pickup & Drop Map</h3>
+                <p id="mapInstruction" data-i18n="map_sub">Click map or drag pins to set exact doorstep pickup & drop location.</p>
+              </div>
+              <div class="pin-mode-toggle">
+                <button type="button" class="pin-mode-btn active" data-pin-mode="pickup">
+                  <span class="pin-dot green"></span> <span data-i18n="pickup_pin">Pickup Pin</span>
+                </button>
+                <button type="button" class="pin-mode-btn" data-pin-mode="drop">
+                  <span class="pin-dot amber"></span> <span data-i18n="drop_pin">Drop Pin</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="map-container-wrap">
+              <div id="interactiveMap" class="interactive-map" aria-label="Interactive pickup and drop location map"></div>
+              <div id="offlineMapFallback" class="offline-map hidden" aria-label="Interactive offline pin map"></div>
+              <div class="map-status-pill" id="mapStatusPill">Ready • Drag pins anytime</div>
+            </div>
+
+            <div class="map-coords-grid">
+              <div class="coord-box">
+                <small><span class="pin-dot green"></span> <span data-i18n="pickup_coords">Doorstep Pickup GPS</span></small>
+                <strong id="pickupCoordsText">—</strong>
+                <a id="pickupGmapsLink" href="#" target="_blank" rel="noopener" class="coord-link">Open in Google Maps ↗</a>
+              </div>
+              <div class="coord-box">
+                <small><span class="pin-dot amber"></span> <span data-i18n="drop_coords">Exact Drop Pin GPS</span></small>
+                <strong id="dropCoordsText">—</strong>
+                <a id="dropGmapsLink" href="#" target="_blank" rel="noopener" class="coord-link">Open in Google Maps ↗</a>
+              </div>
+            </div>
+
+            <div class="map-stats-bar">
+              <div>
+                <small data-i18n="est_distance">Road Distance</small>
+                <strong id="mapDistanceLabel">12.0 km</strong>
+              </div>
+              <div>
+                <small data-i18n="est_duration">Est. Travel Time</small>
+                <strong id="mapDurationLabel">~26 min</strong>
+              </div>
+              <a id="routeGmapsLink" href="#" target="_blank" rel="noopener" class="btn btn-dark btn-sm">
+                Google Maps Route ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reliability & Availability + Ride Confirmation Tracker -->
+    <section class="section" id="reliability">
+      <div class="container">
+        <div class="section-head-row">
+          <div>
+            <span class="section-kicker" data-i18n="rel_kicker">Reliability & Availability</span>
+            <h2 data-i18n="rel_title">Live 10-Taxi Fleet & Confirmed Pickup Times</h2>
+          </div>
+          <div class="fleet-legend">
+            <span><i class="dot green"></i> <span data-i18n="status_available">Available</span></span>
+            <span><i class="dot amber"></i> <span data-i18n="status_booked">On Trip / Scheduled</span></span>
+            <span><i class="dot gray"></i> <span data-i18n="status_maint">Maintenance</span></span>
+          </div>
+        </div>
+
+        <div class="fleet-summary-strip" id="fleetSummaryStrip"></div>
+        <div class="fleet-grid" id="fleetGrid"></div>
+
+        <!-- Ride Lookup / Pickup Time Confirmation Panel -->
+        <div class="tracker-panel" id="tracker">
+          <div class="tracker-left">
+            <span class="section-kicker" data-i18n="track_kicker">Check Confirmation</span>
+            <h3 data-i18n="track_title">Track Your Confirmed Pickup Time</h3>
+            <p data-i18n="track_sub">Enter your Booking ID (e.g., ASC-1001) or registered phone number to view exact confirmed pickup time, assigned taxi, and driver details.</p>
+            <div class="tracker-search">
+              <input type="text" id="trackInput" class="input" placeholder="Booking ID or Phone (e.g. ASC-1001)" />
+              <button type="button" class="btn btn-dark" id="trackBtn" data-i18n="track_btn">Check Status</button>
+            </div>
+          </div>
+          <div class="tracker-result" id="trackerResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Customer Freedom & Control: Preferred Drivers -->
+    <section class="section section-alt" id="drivers">
+      <div class="container">
+        <div class="section-head-row">
+          <div>
+            <span class="section-kicker" data-i18n="drv_kicker">Customer Freedom & Control</span>
+            <h2 data-i18n="drv_title">Choose Your Preferred Driver</h2>
+          </div>
+          <div class="filter-pills" id="driverFilterPills">
+            <button type="button" class="filter-pill active" data-driver-filter="all" data-i18n="filter_all">All Drivers</button>
+            <button type="button" class="filter-pill" data-driver-filter="available" data-i18n="filter_avail">Available Now</button>
+            <button type="button" class="filter-pill" data-driver-filter="top" data-i18n="filter_top">Top Rated (4.8★+)</button>
+            <button type="button" class="filter-pill" data-driver-filter="exp" data-i18n="filter_exp">8+ Yrs Exp.</button>
+          </div>
+        </div>
+        <div class="drivers-grid" id="driversGrid"></div>
+      </div>
+    </section>
+
+    <!-- AC & Non-AC Packages Section -->
+    <section class="section" id="packages">
+      <div class="container">
+        <div class="section-head-row">
+          <div>
+            <span class="section-kicker" data-i18n="pkg_kicker">Fixed & Tour Packages</span>
+            <h2 data-i18n="pkg_title">AC & Non-AC Taxi Packages</h2>
+          </div>
+          <div class="segmented pkg-ac-toggle" role="group" aria-label="Package cabin pricing">
+            <button type="button" class="seg-btn active" data-pkg-ac="both" data-i18n="pkg_compare">Compare Both</button>
+            <button type="button" class="seg-btn" data-pkg-ac="ac">❄ AC</button>
+            <button type="button" class="seg-btn" data-pkg-ac="non-ac">🌬 Non-AC</button>
+          </div>
+        </div>
+        <div class="packages-grid" id="packagesGrid"></div>
+      </div>
+    </section>
+
+    <!-- Wait 1-Hour / Shared / Loyalty Explainer Banner -->
+    <section class="section section-compact">
+      <div class="container">
+        <div class="wait-feature-banner">
+          <div>
+            <span class="badge badge-dark-amber" data-i18n="wait_banner_badge">Smart Budget Model</span>
+            <h2 id="waitBannerHeading">Wait 1 Hour & Save ₹50 Instantly</h2>
+            <p id="waitBannerDesc">Flexible with your departure? Let us pair your booking with the nearest returning taxi within 60 minutes — we pass ₹50 straight back to you as savings, keeping our 10 cars running efficiently and your fare lower.</p>
+          </div>
+          <div class="wait-feature-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="applyWaitOfferBtn" data-i18n="apply_wait_btn">Apply ₹50 Wait Discount</button>
+            <button type="button" class="btn btn-outline-light btn-lg" id="applySharedOfferBtn" data-i18n="apply_shared_btn">Try Shared Taxi</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Customer Testimonials & Why Choose Us -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head-row">
+          <div>
+            <span class="section-kicker" data-i18n="why_kicker">Trusted Since Day One</span>
+            <h2 data-i18n="why_title">From Offline Family Business to Online Convenience</h2>
+          </div>
+        </div>
+        <div class="reviews-grid" id="reviewsGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="brand footer-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><path d="M9 5V3h6v2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/></svg>
+          </span>
+          <span class="brand-text">
+            <strong id="footerBrandName">Apna Safar Cabs</strong>
+            <small id="footerTagline">Personal Fleet of 10 Taxis</small>
+          </span>
+        </div>
+        <p class="footer-desc" id="footerAddress">Station Road, Near Bus Stand, Main City — Open 24×7</p>
+        <div class="footer-badges">
+          <span class="badge badge-dark-amber">Owner Operated</span>
+          <span class="badge badge-dark-green">GPS Pickup</span>
+        </div>
+      </div>
+
+      <div>
+        <h4 data-i18n="footer_links">Quick Links</h4>
+        <ul>
+          <li><a href="#booking" data-i18n="nav_book">Book Ride</a></li>
+          <li><a href="#reliability" data-i18n="nav_fleet">10-Taxi Availability</a></li>
+          <li><a href="#drivers" data-i18n="nav_drivers">Preferred Drivers</a></li>
+          <li><a href="#packages" data-i18n="nav_packages">AC & Non-AC Packages</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 data-i18n="footer_contact">Booking & Confirmation</h4>
+        <ul class="contact-list">
+          <li><a id="footerPhoneLink" href="tel:+919876543210">+91 98765 43210</a></li>
+          <li><a id="footerWaLink" href="#" target="_blank" rel="noopener">WhatsApp Booking</a></li>
+          <li><span id="footerEmail">bookings@apnasafarcabs.in</span></li>
+          <li><span id="footerHours">Open 24 Hours • 7 Days</span></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 data-i18n="footer_owner">Owner Controls</h4>
+        <p class="footer-desc-sm" data-i18n="footer_owner_desc">Update rates, 10 taxis, drivers, packages, offers, confirmed pickup times & bookings anytime.</p>
+        <button type="button" class="btn btn-primary btn-sm" id="footerAdminBtn" data-i18n="open_owner_panel">Open Owner Panel</button>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <small>© <span id="footerYear">2026</span> <span id="footerCopyName">Apna Safar Cabs</span>. All rights reserved.</small>
+      <small>Default Owner PIN: <code>1234</code> (changeable in Admin Panel)</small>
+    </div>
+  </footer>
+
+  <!-- Mobile Sticky Bottom Quick Bar -->
+  <div class="mobile-bottom-bar">
+    <a href="#booking" class="mbb-btn primary" data-i18n="nav_book">Book Ride</a>
+    <a href="tel:+919876543210" id="mobileCallBtn" class="mbb-btn dark" data-i18n="call_now">Call Now</a>
+    <button type="button" id="mobileWaBtn" class="mbb-btn whatsapp">WhatsApp</button>
+  </div>
+
+  <!-- Booking Confirmation Receipt Modal -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card modal-md">
+      <button type="button" class="modal-close" data-close-modal="confirmModal" aria-label="Close">×</button>
+      <div class="confirm-head">
+        <span class="confirm-check" aria-hidden="true">✓</span>
+        <span class="badge badge-emerald" id="confirmStatusBadge">Booking Received • Awaiting Phone Confirmation</span>
+        <h3 id="confirmModalTitle">Ride Confirmed Successfully!</h3>
+        <p class="muted-sm">Booking ID: <strong id="confirmBookingId">ASC-1001</strong></p>
+      </div>
+
+      <div class="pickup-time-spotlight">
+        <small data-i18n="confirmed_pickup_label">Estimated / Confirmed Pickup Time</small>
+        <strong id="confirmPickupTimeBig">Today, 10:30 AM</strong>
+        <span id="confirmPickupCountdown" class="countdown-pill">Doorstep GPS Pickup</span>
+      </div>
+
+      <div class="receipt-grid" id="confirmDetailsGrid"></div>
+
+      <div class="confirm-actions">
+        <a id="confirmCallBtn" href="tel:+919876543210" class="btn btn-dark">
+          📞 <span data-i18n="tel_confirm_now">Telephone Confirm Now</span>
+        </a>
+        <a id="confirmWaBtn" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp">
+          💬 <span data-i18n="send_wa_btn">Send on WhatsApp</span>
+        </a>
+        <button type="button" class="btn btn-outline" id="printReceiptBtn">
+          🖨 <span data-i18n="print_receipt">Print</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner PIN Login Modal -->
+  <div class="modal-backdrop hidden" id="pinModal" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="modal-card modal-sm">
+      <button type="button" class="modal-close" data-close-modal="pinModal" aria-label="Close">×</button>
+      <div class="pin-box">
+        <span class="brand-mark lg" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+        <h3 id="pinModalTitle">Owner Admin Access</h3>
+        <p class="muted-sm">Enter your owner PIN to edit prices, 10 taxis, drivers, packages, bookings & website details. Default PIN: <code>1234</code></p>
+        <form id="pinForm">
+          <input type="password" id="pinInput" class="input pin-input" maxlength="8" placeholder="Enter PIN (default: 1234)" required />
+          <p class="error-text hidden" id="pinError">Incorrect PIN. Try default 1234.</p>
+          <button type="submit" class="btn btn-primary btn-block mt-12">Unlock Owner Panel</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Owner Admin Dashboard Modal -->
+  <div class="modal-backdrop hidden" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="admin-shell">
+      <div class="admin-header">
+        <div>
+          <span class="badge badge-amber">Live Website Editor</span>
+          <h2 id="adminModalTitle">Owner Admin Dashboard</h2>
+        </div>
+        <div class="admin-head-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="adminExportQuickBtn">Export Backup</button>
+          <button type="button" class="btn btn-dark btn-sm" data-close-modal="adminModal">Close & View Site</button>
+        </div>
+      </div>
+
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab active" data-admin-tab="overview">Overview</button>
+        <button type="button" class="admin-tab" data-admin-tab="bookings">Bookings</button>
+        <button type="button" class="admin-tab" data-admin-tab="settings">Business & Pricing</button>
+        <button type="button" class="admin-tab" data-admin-tab="fleet">10-Taxi Fleet</button>
+        <button type="button" class="admin-tab" data-admin-tab="drivers">Drivers</button>
+        <button type="button" class="admin-tab" data-admin-tab="packages">AC/Non-AC Packages</button>
+        <button type="button" class="admin-tab" data-admin-tab="customers">Destinations & Regulars</button>
+        <button type="button" class="admin-tab" data-admin-tab="backup">Backup / Reset</button>
+      </div>
+
+      <div class="admin-body" id="adminBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="data.js"></script>
+  <script src="pricing.js"></script>
+  <script src="map.js"></script>
+  <script src="admin.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
