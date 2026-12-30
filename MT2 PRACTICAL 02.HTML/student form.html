@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile Card</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #e8e8ee;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 15px;
+        }
+
+        .heading, .name {
+            background: #333344;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .profile-card {
+            width: 350px;
+            background: #d7f5f3;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .profile-img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .details {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .details p {
+            margin: 15px 0;
+            color: #444;
+            font-size: 15px;
+        }
+
+        .about {
+            background: #c5e8ed;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #info {
+            display: none;
+            background: #c5e8ed;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 12px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 400px) {
+            .profile-card {
+                width: 100%;
+            }
+
+            .heading {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2 class="heading">4. Student Profile Card</h2>
+
+    <div class="profile-card">
+
+        <img src="dipanshu photo.jpg"
+             class="profile-img"
+             alt="Student Photo">
+
+        <h2 class="name">Dipanshu Yadav</h2>
+
+        <div class="details">
+            <p>🪪 Student ID: 2026B01010593</p>
+            <p>🎓 Branch: CSE</p>
+            <p>✉️ Email: dipanshu.26b01010593@abes.ac.in</p>
+        </div>
+
+        <button class="about" onclick="showAbout()">
+            About Me
+        </button>
+
+        <p id="info">
+            Student at ABES Engineering College.
+            Passionate about coding and learning new technologies.
+        </p>
+
+    </div>
+
+    <script>
+        function showAbout() {
+            let x = document.getElementById("info");
+
+            if (x.style.display === "none") {
+                x.style.display = "block";
+            } else {
+                x.style.display = "none";
+            }
+        }
+    </script>
+
+</body>
+</html>
